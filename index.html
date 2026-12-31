@@ -1,0 +1,162 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QCM Sécurité applicative : injections | BTS SIO 1</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f0f7;--c:#fff;--t:#201a2e;--m:#615a75;--a:#6b46c1;--l:#d8d2e6;--ok:#17803d;--ko:#c0362c}
+@media(prefers-color-scheme:dark){:root{--bg:#171326;--c:#221c37;--t:#ece8f6;--m:#a69fbd;--a:#b794f4;--l:#3a3257;--ok:#5fd38a;--ko:#ff8b7f}}
+body{margin:0;background:var(--bg);color:var(--t);font:17px/1.55 "Trebuchet MS",Verdana,sans-serif}
+#app{max-width:680px;margin:auto;padding:24px 16px}h1{font:700 1.9rem/1.2 Georgia,serif}h2{font-family:Georgia,serif;color:var(--a);border-bottom:2px solid var(--l);margin-top:1.6em}
+.card,.m{background:var(--c);border:2px solid var(--l);border-radius:14px;padding:12px 16px;margin:0 0 12px}.card b{display:block;margin-bottom:5px}
+button,input,select{font:inherit;color:var(--t);background:var(--c);border:2px solid var(--l);border-radius:8px;padding:4px 8px;margin:2px;max-width:100%}button{cursor:pointer}
+.m{display:block;width:100%;text-align:left;box-shadow:0 3px 0 var(--l)}.m small{display:block;color:var(--m)}.m.feat{background:var(--a);color:var(--c);border-color:var(--a)}.m.feat small{color:var(--c)}
+.m.ok,.ok{border-color:var(--ok)}.m.ko,.ko{border-color:var(--ko)}.m.ok{background:color-mix(in srgb,var(--ok) 18%,var(--c))}.m.ko{background:color-mix(in srgb,var(--ko) 18%,var(--c))}.m:disabled{color:var(--t)}
+.bar{height:10px;background:var(--l);border-radius:9px;margin:8px 0 20px}.bar i{display:block;height:100%;background:var(--a);border-radius:9px}
+table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{border:1px solid var(--l);padding:4px 8px;text-align:left}.note{color:var(--m);font-size:.9rem}textarea{width:100%;box-sizing:border-box;font:inherit;background:var(--c);color:var(--t);border:2px solid var(--l);border-radius:12px;padding:8px}
+</style><div id="app"></div>
+<script>
+const app=document.getElementById('app'),mix=a=>[...a].sort(()=>Math.random()-.5);
+const n=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\s’']/g,'');
+const el=(t,x,c,p=app)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;p.append(e);return e};
+const btn=(t,f,s,c='',p=app)=>{const b=el('button',t,'m '+c,p);b.onclick=f;if(s)el('small',s,'',b);return b};
+const clear=()=>{app.textContent='';scrollTo(0,0);btn('← Menu',menu)};
+const T=['Révision','Vocabulaire et DIC','Réseau et Zero Trust','Web et HTTP','Injections','Fichiers, droits, TOCTOU','Mémoire','Défense et cadre légal'];
+const Q=`1|Qu’est-ce qu’une vulnérabilité (faille) ?|Une erreur de conception ou de code qui permet d’utiliser un programme autrement que prévu|Une technique qui utilise la faille|Un identifiant public de faille connue|La technique qui utilise la faille est l’exploit, l’identifiant public est la CVE.
+1|Qu’est-ce qu’un exploit ?|Une technique ou un code qui utilise la faille|Une donnée malveillante envoyée|Une erreur de conception|La donnée malveillante envoyée pour exploiter la faille s’appelle le payload.
+1|Qu’est-ce qu’un payload ?|Une donnée malveillante envoyée pour exploiter la faille|Un identifiant de faille|Un type de pare-feu|Exemple : ' OR '1'='1 est un payload d’injection SQL.
+1|Que désigne une CVE ?|Un identifiant public d’une faille connue (CVE-AAAA-NNNN)|Une technique d’attaque|Un type de pare-feu|Exemple : Heartbleed, CVE-2014-0160.
+1|Qu’est-ce que la surface d’attaque ?|Tout ce par quoi on peut envoyer des données au système|Le nombre d’utilisateurs|Le pare-feu seulement|Formulaire, URL, port ouvert, fichier : chaque entrée possible l’agrandit.
+1|Que signifie RCE ?|Remote Code Execution : exécuter du code à distance sur la cible|Remote Certificate Exchange|Random Code Encryption|C’est l’une des conséquences les plus graves d’une faille.
+1|Que signifie DIC ?|Disponibilité, Intégrité, Confidentialité|Données, Identité, Chiffrement|Défense, Injection, Contrôle|Le référentiel y ajoute la preuve.
+1|Quelle définition correspond à l’intégrité ?|Seuls les ayants droit modifient|Seuls les ayants droit lisent|Le service reste utilisable|Lire sans droit touche la confidentialité, un service inutilisable touche la disponibilité.
+2|Que filtre un pare-feu ?|L’adresse IP, le protocole et le port|Le contenu des requêtes HTTP|Le code SQL|Il ne lit pas le contenu : une requête malveillante sur un port ouvert passe.
+2|Pourquoi un pare-feu n’arrête-t-il pas une injection SQL envoyée sur le port 443 ?|Il filtre les ports, pas le contenu : le port est ouvert et la requête arrive à l’application|Il bloque tout ce qui contient du SQL|Le port 443 est fermé|Les failles applicatives (injection, path traversal) se jouent au niveau de l’application, pas du réseau.
+2|Que dit l’ancien modèle de sécurité ?|Ce qui est dans le réseau interne est de confiance|Il ne faut faire confiance à personne|Tout est public|Son problème : un seul poste compromis donne accès à tout le réseau interne.
+2|Que change Zero Trust ?|Être sur le réseau interne ne donne aucun droit automatique|Il supprime le pare-feu|Il autorise tout en interne|Principe : ne jamais faire confiance, toujours vérifier.
+2|Au BTS SIO, que signifie « segmenter » ?|Séparer en VLAN (élèves, administration, serveurs) et filtrer entre eux|Donner les mêmes droits à tous|Débrancher les postes|C’est un des principes Zero Trust.
+2|« Un étudiant n’a accès qu’à ses VM et ses projets » illustre…|Le moindre privilège|Supposer la compromission|Segmenter|Chacun n’a que les droits dont il a besoin.
+2|« Journaliser, surveiller, limiter ce qu’un poste compromis peut atteindre » illustre…|Supposer la compromission|Vérifier chaque accès|Le moindre privilège|On part du principe qu’un poste peut être compromis.
+3|Qui est identifié par l’adresse IP et par le port ?|IP : quelle machine, port : quel programme sur cette machine|IP : quel programme, port : quelle machine|Les deux désignent la machine|La couche réseau porte l’IP, la couche transport porte le port.
+3|Que signifie « un message HTTP est encapsulé » ?|Il est placé dans plusieurs couches (TCP, IP, Ethernet)|Il est chiffré|Il est compressé|Exemple : Ethernet, puis IP, puis TCP, puis HTTP.
+3|Quel port utilise Flask, serveur de développement du TP ?|5000|443|22|22 SSH, 80 HTTP, 443 HTTPS.
+3|Un pare-feu autorise 80 et 443 : quelles requêtes web passent ?|Toutes, saines ou non|Seulement les saines|Aucune|Le filtrage se fait sur le port, pas sur le contenu.
+3|Quelles sont les trois parties d’une architecture web ?|Navigateur (front-end), serveur d’application (back-end), base de données|Switch, routeur, pare-feu|Client, DNS, DHCP|Le navigateur parle HTTP au serveur, qui interroge la base en SQL.
+3|Où voyagent les données d’une requête POST ?|Dans le corps de la requête|Dans l’URL|Dans le nom de domaine|En GET, elles sont dans l’URL.
+3|Pourquoi POST n’est pas plus sûr que GET ?|On voit et on modifie les données dans F12 > Réseau|POST est chiffré|GET est interdit|Changer de méthode ne protège pas les données.
+3|Pourquoi la validation côté navigateur ne suffit-elle pas ?|Le front-end est contrôlé par le client : sa validation ne sert qu’au confort|Le navigateur est trop lent|Elle est interdite|La sécurité se fait côté serveur (back-end).
+3|Lesquelles de ces données du client peuvent être forgées ?|Toutes : formulaire, URL, cookie, en-tête, nom de fichier|Seulement le formulaire|Seulement l’URL|Ne jamais faire confiance aux données du client.
+4|Quelle est la cause commune de la plupart des failles du TP ?|Une donnée fournie par l’utilisateur est interprétée comme du code|Un mot de passe trop court|Un câble défectueux|Notion centrale : donnée ≠ instruction.
+4|Quel est l’interpréteur d’une injection de commande ?|Le shell|Le moteur SQL|Le système de fichiers|Moteur SQL : injection SQL. Système de fichiers : path traversal.
+4|Quels caractères spéciaux sont typiques d’une injection de commande ?|Point-virgule, &&, tube, $( )|Apostrophe, --, OR|../|Apostrophe, -- et OR concernent le SQL, ../ le path traversal.
+4|Quel exemple de payload correspond à un path traversal ?|../prive/secret.txt|' OR '1'='1|127.0.0.1; cat /etc/passwd|Les deux autres sont une injection SQL et une injection de commande.
+4|Pourquoi ' OR '1'='1 fonctionne-t-il ?|AND est prioritaire sur OR : la condition devient (login ET password) OU vrai, donc toujours vraie|Il supprime la base|Il chiffre le mot de passe|Le payload transforme la condition du WHERE.
+4|Quel est le remède général contre les injections ?|Séparer la donnée du code|Cacher le formulaire|Passer en POST|Requêtes paramétrées, arguments séparés.
+4|Quelle version corrige os.system("ping " + ip) ?|subprocess.run(["ping", "-c", "1", ip])|os.system("ping" + ip)|exec("ping " + ip)|Les arguments sont passés séparément, sans shell.
+4|Quelle version corrige une requête SQL concaténée ?|cur.execute("… WHERE login=?", (l,))|"… WHERE login='" + l + "'"|f"… WHERE login='{l}'"|La requête est paramétrée : la donnée ne devient jamais du SQL.
+4|Comment corriger un path traversal ?|realpath() puis vérifier que le résultat est dans BASE + os.sep|Interdire tous les fichiers|Passer en POST|On contrôle le chemin final, une fois résolu.
+4|Qu’est-ce qu’une validation en liste blanche ?|On accepte seulement ce qui est attendu (ex. ipaddress.ip_address(ip))|On refuse ce qui est connu comme dangereux|On ne valide rien|La liste blanche complète la séparation donnée/code.
+4|Que signifie « deprecated » ?|Fonction conservée pour compatibilité mais déconseillée, remplacée par une version plus sûre|Fonction supprimée|Fonction plus rapide|À éviter dans du nouveau code.
+5|Quelle est la différence entre chemin absolu et chemin relatif ?|Absolu : commence par /, relatif : part du dossier courant|Absolu : part du dossier courant, relatif : commence par /|Aucune|Dans un chemin, . = dossier courant et .. = dossier parent.
+5|Qu’est-ce qu’un lien symbolique ?|Ouvrir le lien revient à ouvrir la cible|Une copie du fichier|Un fichier chiffré|Créé avec ln -s cible lien.
+5|Que ne respecte pas root ?|Les restrictions de droits Unix|Les mots de passe|Rien|Une faille dans un programme root est bien plus grave.
+5|Qu’est-ce que le moindre privilège ?|Un programme n’a que les droits dont il a besoin|Tout le monde est administrateur|Un programme n’a aucun droit|Limite les dégâts en cas de faille.
+5|Qu’est-ce qu’un confused deputy ?|L’attaquant fait agir à sa place un programme privilégié mal écrit|Un utilisateur sans droits|Un programme root|L’attaquant n’a pas les droits, mais le programme, lui, les a.
+5|Que signifie TOCTOU ?|Time Of Check / Time Of Use|Type Of Control / Type Of Use|Time Of Crash / Time Of Update|Le test (check) et l’action (use) sont séparés.
+5|Quelle est la faille d’un TOCTOU ?|Entre le test et l’action, l’attaquant remplace le fichier par un lien|Le fichier est trop gros|Le test est trop lent|C’est la « fenêtre » entre CHECK et USE.
+5|Comment corriger un TOCTOU ?|Ne jamais séparer le test de l’action : opération atomique (O_NOFOLLOW, O_EXCL)|Tester deux fois|Ralentir le programme|Une opération atomique est indivisible.
+6|Dans quel état est un mot de passe saisi, en mémoire ?|En clair en RAM|Chiffré en RAM|Il n’est jamais en mémoire|getpass masque seulement l’affichage.
+6|Quels outils extraient un secret de la mémoire d’un processus ?|gcore PID puis strings|ls puis cat|ping|/proc/PID/ expose les processus ; il faut être root ou propriétaire.
+6|Quelle est la persistance de la RAM ?|Volatile|Persistante|Aucune mémoire|Le swap, lui, est persistant.
+6|Pourquoi le swap est-il un risque ?|Zone disque débordement de la RAM : persistante, un secret peut s’y retrouver|Il est volatile|Il est toujours chiffré|C’est un point à connaître avec la RAM.
+6|Qu’est-ce qu’un montage ?|Rattacher un système de fichiers (partition, clé USB) à un dossier|Une copie de la RAM|Un type de swap|Du stockage, pas de la mémoire.
+7|Quelle est la première règle de défense ?|Valider côté serveur, en liste blanche|Valider côté client|Ne rien valider|Les 7 principes : valider, séparer, moindre privilège, Zero Trust, atomique, profondeur, mises à jour.
+7|Que signifie défense en profondeur ?|Pare-feu et validation applicative et droits limités : aucune barrière n’est parfaite seule|Un seul pare-feu très solide|Cacher le serveur|On empile plusieurs protections.
+7|Pourquoi mettre à jour ?|Les CVE sont publiques, attaquants compris|Pour changer l’interface|Pour libérer de l’espace|Une faille connue est exploitable par tous.
+7|Que risque-t-on en accédant frauduleusement à un système ?|Jusqu’à 3 ans et 100 000 € d’amende (art. 323-1 du Code pénal)|Une simple remarque|Rien si on ne casse rien|Davantage en cas d’altération de données.
+7|Où a-t-on le droit de tester ?|Uniquement dans sa VM, sur ses propres programmes|Sur le réseau du lycée|Sur n’importe quel service|Jamais sur un service qu’on n’administre pas.
+7|Shellshock (CVE-2014-6271) correspond à…|L’injection de commande|Le path traversal|Le TOCTOU|Drupalgeddon : injection SQL. Apache 2.4.49 : path traversal.
+7|Dirty COW (CVE-2016-5195) correspond à…|Un TOCTOU|Une injection SQL|Un secret en mémoire|Heartbleed (CVE-2014-0160) correspond au secret en mémoire.`.split('\n').map(l=>{const a=l.split('|');return{t:+a[0],q:a[1],r:a[2],o:a.slice(2,5),e:a[5]}});
+const REV=`Pourquoi un pare-feu n’arrête-t-il pas une injection SQL envoyée sur le port 443 ?|Il filtre IP, protocole et ports, pas le contenu. Le port 443 est ouvert : la requête arrive à l’application, l’injection se joue donc au niveau de l’application.
+Quelle est la différence entre une adresse IP et un port ?|IP : quelle machine. Port : quel programme sur cette machine.
+Que change Zero Trust par rapport à « le réseau interne est sûr » ?|Plus de confiance automatique : être sur le réseau interne ne donne aucun droit. On vérifie chaque accès, on segmente, on suppose la compromission.
+Citez trois failles qui viennent d’un manque de vérification des données saisies.|L’injection de commande, l’injection SQL et le path traversal.
+Pourquoi la validation côté navigateur ne suffit-elle pas ?|Le front-end est contrôlé par le client : sa validation sert au confort. La sécurité se fait côté serveur.
+Pourquoi POST n’est-il pas plus sûr que GET ?|Les données sont dans le corps, mais on les voit et on les modifie dans F12 > Réseau.
+Qu’est-ce qu’une opération atomique, et pourquoi corrige-t-elle un TOCTOU ?|Une opération indivisible. Elle supprime la fenêtre entre le test et l’action (ex. os.open avec O_NOFOLLOW ou O_EXCL).
+Quelle est la différence entre RAM, swap et montage ?|RAM : mémoire de travail, volatile. Swap : zone disque qui sert de débordement de la RAM, persistante (un secret peut s’y retrouver). Montage : rattacher un système de fichiers à un dossier, du stockage et pas de la mémoire.`.split('\n').map(l=>{const a=l.split('|');return{t:0,q:a[0],r:a[1],e:''}});
+const M=`#Vocabulaire et DIC
+Vulnérabilité (faille)|Erreur de conception ou de code qui permet d’utiliser un programme autrement que prévu.
+Exploit|Technique ou code qui utilise la faille.
+Payload|Donnée malveillante envoyée pour exploiter la faille.
+CVE|Identifiant public d’une faille connue (CVE-AAAA-NNNN).
+Surface d’attaque|Tout ce par quoi on peut envoyer des données au système (formulaire, URL, port ouvert, fichier).
+RCE|Remote Code Execution : exécuter du code à distance sur la cible.
+Les 3 critères DIC|Disponibilité (le service reste utilisable), Intégrité (seuls les ayants droit modifient), Confidentialité (seuls les ayants droit lisent). Le référentiel y ajoute la preuve.
+#Réseau et Zero Trust
+Réseau externe|Internet : non maîtrisé, tout le monde peut s’y connecter. Un attaquant est possible.
+Réseau interne|Maîtrisé par l’organisation (ex. réseau d’un hôpital, du lycée).
+Pare-feu|Filtre le trafic selon l’adresse IP, le protocole et le port.
+Machine cliente et application|Machine cliente : poste de l’utilisateur, lance le navigateur et envoie des requêtes. Application : programme sur un serveur qui répond aux requêtes.
+À retenir|Le pare-feu filtre les ports, pas le contenu des requêtes. Si le port 443 est ouvert, une injection SQL passe et arrive à l’application. Les failles applicatives se jouent au niveau de l’application, pas du réseau.
+Zero Trust|Ne jamais faire confiance, toujours vérifier. Être sur le réseau interne ne donne aucun droit automatique. Ancien modèle : ce qui est dans le réseau interne est de confiance (un seul poste compromis donne accès à tout).
+Vérifier chaque accès|Authentification pour chaque service (compte, clé SSH).
+Moindre privilège|Un étudiant n’a accès qu’à ses VM et ses projets.
+Segmenter|Séparer en VLAN (élèves, administration, serveurs) et filtrer entre eux.
+Supposer la compromission|Journaliser, surveiller, limiter ce qu’un poste compromis peut atteindre.
+#Web et HTTP
+Pile de protocoles|Un message HTTP est encapsulé : Ethernet, puis IP, puis TCP, puis HTTP. Application : HTTP, HTTPS, SSH, DNS. Transport : TCP, UDP (port). Réseau : IP (adresse IP). Liaison / physique : Ethernet, Wi-Fi.
+Adresse IP et port|Adresse IP : quelle machine. Port : quel programme sur cette machine.
+Ports du TP|22 SSH (accès distant sécurisé), 80 HTTP (web non chiffré), 443 HTTPS (web chiffré), 5000 Flask (serveur de développement du TP).
+Architecture web|Navigateur (front-end), HTTP, serveur d’application (back-end, ex. Flask), SQL, base de données.
+Requête et réponse|Requête : méthode, URL, en-têtes, corps. Réponse : code (200, 404, 500) et contenu.
+GET et POST|GET : données dans l’URL. POST : données dans le corps (payload). POST n’est pas plus sûr : on voit et on modifie les données dans F12 > Réseau.
+Front-end et back-end|Front-end (navigateur) : contrôlé par le client, sa validation sert au confort. Back-end (serveur) : c’est là que se fait la sécurité.
+Données du client|Ne jamais leur faire confiance : formulaire, URL, cookie, en-tête, nom de fichier, tout peut être forgé.
+#Injections
+Donnée ≠ instruction|La plupart des failles du TP ont la même cause : une donnée fournie par l’utilisateur est interprétée comme du code (programme + donnée utilisateur, concaténation, interpréteur).
+Injection de commande|Interpréteur : shell. Caractères : point-virgule, &&, tube, $( ). Payload : 127.0.0.1; cat /etc/passwd.
+Injection SQL|Interpréteur : moteur SQL. Caractères : apostrophe, --, OR. Payload : ' OR '1'='1.
+Path traversal|Interpréteur : système de fichiers. Caractères : ../. Payload : ../prive/secret.txt.
+Pourquoi ' OR '1'='1 fonctionne|WHERE login='alice' AND password='' OR '1'='1' : AND est prioritaire sur OR, la condition devient (login ET password) OU vrai, donc toujours vraie.
+Remède|Séparer la donnée du code. Commande : subprocess.run(["ping", "-c", "1", ip]) au lieu de os.system("ping " + ip). SQL : cur.execute("… WHERE login=?", (l,)). Chemin : realpath() puis vérifier que le résultat est dans BASE + os.sep.
+Validation en liste blanche|On accepte ce qui est attendu (ex. ipaddress.ip_address(ip)).
+Deprecated|Fonction conservée pour compatibilité mais déconseillée, remplacée par une version plus sûre.
+#Fichiers, droits, TOCTOU
+Chemins|Absolu : commence par /. Relatif : part du dossier courant. . = courant, .. = parent.
+Lien symbolique|ln -s cible lien : ouvrir le lien revient à ouvrir la cible.
+Droits Unix|Lecture, écriture, exécution × propriétaire, groupe, autres (ls -l, chmod, chown). root ignore ces restrictions.
+Moindre privilège|Un programme n’a que les droits dont il a besoin. Une faille dans un programme root est bien plus grave.
+Confused deputy|L’attaquant n’a pas les droits, mais il fait agir à sa place un programme privilégié mal écrit.
+TOCTOU|Time Of Check / Time Of Use. Le test (le fichier est-il OK ?) et l’action (j’écris dedans) sont séparés par une fenêtre : l’attaquant remplace le fichier par un lien.
+Correction du TOCTOU|Ne jamais séparer le test de l’action. Utiliser une opération atomique (indivisible) : os.open(chemin, os.O_WRONLY | os.O_NOFOLLOW) ou O_CREAT | O_EXCL.
+#Mémoire
+Mémoire d’un processus|Un processus a son propre espace d’adressage en mémoire virtuelle. Un mot de passe saisi est en clair en RAM : getpass masque seulement l’affichage.
+Extraire un secret|/proc/PID/ expose les processus. gcore PID copie la mémoire, strings en extrait le texte (il faut être root ou propriétaire du processus).
+RAM|Mémoire de travail des processus. Volatile.
+Swap|Zone disque, débordement de la RAM. Persistante : un secret peut s’y retrouver.
+Montage|Rattacher un système de fichiers (partition, clé USB) à un dossier. Stockage, pas de la mémoire.
+#Défense et cadre légal
+Principes de défense|1. Valider côté serveur, en liste blanche. 2. Séparer données et code (arguments séparés, requêtes paramétrées). 3. Moindre privilège. 4. Zero Trust : vérifier chaque accès, segmenter. 5. Opérations atomiques quand le temps compte. 6. Défense en profondeur. 7. Mettre à jour.
+Défense en profondeur|Pare-feu et validation applicative et droits limités. Aucune barrière n’est parfaite seule.
+Mettre à jour|Les CVE sont publiques, attaquants compris.
+Cadre légal|Accéder ou se maintenir frauduleusement dans un système qui n’est pas le sien est un délit (art. 323-1 du Code pénal, jusqu’à 3 ans et 100 000 € d’amende, davantage en cas d’altération de données). On teste uniquement dans sa VM, sur ses propres programmes, jamais sur le réseau du lycée ni sur un service qu’on n’administre pas.`;
+const F=[['Injection de commande','Donnée concaténée dans une commande shell','Validation + subprocess sans shell','Shellshock, CVE-2014-6271'],['Injection SQL','Donnée concaténée dans une requête','Requête paramétrée','Drupalgeddon, CVE-2014-3704'],['Path traversal','Chemin final non contrôlé','realpath + test sur BASE','Apache 2.4.49, CVE-2021-41773'],['TOCTOU','Test et action séparés','O_NOFOLLOW, O_EXCL','Dirty COW, CVE-2016-5195'],['Secret en mémoire','Secret conservé en clair','Durée courte, effacement, droits','Heartbleed, CVE-2014-0160']];
+function menu(){app.textContent='';el('h1','🛡️ QCM Sécurité applicative');el('p','BTS SIO 1. Fiche « b3m1 – Injection(s) » : vocabulaire, réseau et Zero Trust, HTTP, injections, fichiers et droits, TOCTOU, mémoire, défense et cadre légal. Tout est mélangé à chaque fois 💪');
+btn('🎯 Test blanc',()=>run(mix([...Q,...REV]),1),'Tu écris ta réponse, puis tu te corriges','feat');
+btn('📖 Mémo',memo,'La fiche en carrés, par thème');
+btn('✍️ Exercices',ex,'Récapitulatif à associer, textes à trous, questions de révision','feat');
+btn('🧠 Tous les thèmes',()=>run(mix(Q)),Q.length+' questions');
+for(let i=1;i<8;i++){const l=Q.filter(q=>q.t==i);btn(T[i],()=>run(mix(l)),l.length+' questions')}}
+function memo(){clear();M.split('\n').forEach(l=>{if(l[0]=='#')el('h2',l.slice(1));else{const[t,d]=l.split('|'),c=el('div','','card');el('b',t,'',c);el('span',d,'',c)}});btn('Retour au menu',menu)}
+function run(list,open){let i=0,s=0;const bad=[];(function ask(){clear();
+if(i==list.length){el('h2',s+' / '+i);el('p',s>=i*.8?'🏆 Excellent !':s>=i/2?'👍 Pas mal, relis tes erreurs.':'🌱 Ça viendra !');bad.forEach(q=>{const d=el('div','','card');el('b',q.q,'',d);el('div','Bonne réponse : '+q.r,'',d);if(q.e)el('div',q.e,'note',d)});if(bad.length)btn('Refaire mes erreurs',()=>run(mix(bad),open),'','feat');return}
+const q=list[i];el('p',T[q.t]+', question '+(i+1)+' / '+list.length);el('i','','',el('div','','bar')).style.width=i/list.length*100+'%';el('h3',q.q);
+const nx=ok=>{ok?s++:bad.push(q);i++;ask()};
+if(open||!q.o){el('textarea','').rows=3;const b=btn('Voir la réponse',()=>{b.remove();const c=el('div','','card');el('b',q.r,'',c);if(q.e)el('span',q.e,'',c);btn('✅ J’avais juste',()=>nx(1));btn('❌ J’avais faux',()=>nx(0))})}
+else{let d=0;const bs=mix(q.o).map(o=>btn(o,e=>{if(d)return;d=1;const ok=o==q.r;bs.forEach(b=>{b.disabled=1;if(b.firstChild.textContent==q.r)b.classList.add('ok')});if(!ok)e.currentTarget.classList.add('ko');const c=el('div','','card');el('b',ok?'🎉 Bien joué !':'😅 Presque !','',c);if(!ok){el('div','Ta réponse : '+o,'',c);el('div','Bonne réponse : '+q.r,'',c)}el('div',q.e,'note',c);btn('Continuer',()=>nx(ok),'','feat')}))}})()}
+function ex(){clear();el('h2','Exercices');btn('🔗 Récapitulatif à associer',assoc,'Faille : cause, correction, CVE réelle','feat');btn('📋 Interpréteurs',interp,'Quel interpréteur pour quelle faille ?');btn('✏️ Textes à trous',trous,'Vocabulaire, réseau, injections, TOCTOU');btn('❓ Questions de révision',()=>run(mix(REV),1),'Les 8 questions de la fiche, avec correction')}
+function assoc(){clear();el('h2','Récapitulatif');el('p','Associe chaque faille à sa cause, sa correction et sa CVE réelle.','note');const sel=[];F.forEach(r=>{const c=el('div','','card');el('b',r[0],'',c);[1,2,3].forEach(k=>{const s=document.createElement('select');s.dataset.a=r[k];s.innerHTML='<option value="">'+['Cause','Correction','CVE réelle'][k-1]+'</option>'+mix(F.map(x=>x[k])).map(o=>'<option>'+o+'</option>').join('');c.append(s,document.createElement('br'));sel.push(s)})});
+const o=el('b','');btn('Vérifier',()=>{let s=0;sel.forEach(x=>{const g=x.value==x.dataset.a;s+=g;x.className=g?'ok':'ko'});o.textContent=s+' / '+sel.length},'','feat');btn('Corrigé',()=>sel.forEach(x=>{x.value=x.dataset.a;x.className='ok'}));app.append(o)}
+function interp(){clear();el('h2','Interpréteurs');const R=[['Injection de commande','Shell'],['Injection SQL','Moteur SQL|SQL'],['Path traversal','Système de fichiers|fichiers']],c=el('div','','card'),t=document.createElement('table');t.innerHTML='<tr><th>Faille</th><th>Interpréteur</th></tr>';c.append(t);
+R.forEach(r=>{const tr=t.insertRow();tr.insertCell().textContent=r[0];const i=document.createElement('input');i.dataset.a=r[1];tr.insertCell().append(i)});
+const o=el('b','');btn('Vérifier',()=>{const f=[...t.querySelectorAll('input')];let s=0;f.forEach(i=>{const g=i.dataset.a.split('|').some(a=>n(a)==n(i.value));s+=g;i.className=g?'ok':'ko'});o.textContent=s+' / '+f.length},'','feat');btn('Corrigé',()=>t.querySelectorAll('input').forEach(i=>{i.value=i.dataset.a.split('|')[0];i.className='ok'}));app.append(o)}
+function trous(){clear();el('h2','Textes à trous');['Une [vulnérabilité] est une erreur de conception ou de code. Une technique qui l’utilise est un [exploit]. La donnée malveillante envoyée est le [payload]. L’identifiant public d’une faille est la [CVE].','Les 3 critères de sécurité (DIC) : [disponibilité], [intégrité], [confidentialité]. Le référentiel y ajoute la [preuve].','Un pare-feu filtre l’adresse [IP], le protocole et le [port], pas le [contenu] des requêtes.','Zero Trust : ne jamais faire [confiance], toujours [vérifier]. On sépare en [VLAN] et on applique le moindre [privilège].','L’adresse IP identifie quelle [machine] ; le port identifie quel [programme]. Flask utilise le port [5000].','Une donnée utilisateur est interprétée comme du [code] : c’est la cause commune des injections. Le remède est de [séparer] la donnée du code.','Les données en GET sont dans l’[URL] ; en POST, dans le [corps]. La sécurité se fait côté [serveur|back-end].','TOCTOU signifie Time Of [Check] / Time Of [Use]. On le corrige avec une opération [atomique], par exemple avec O_[NOFOLLOW] ou O_[EXCL].','Un mot de passe saisi est en [clair] en RAM. La RAM est [volatile] ; le [swap] est persistant. Un [montage] rattache un système de fichiers à un dossier.','Accéder frauduleusement à un système est un délit : article [323-1] du Code pénal, jusqu’à [3] ans et [100000|100 000] € d’amende.'].forEach(x=>{const c=el('div','','card');c.innerHTML=x.replace(/\[([^\]]+)\]/g,(m,a)=>`<input size=11 data-a="${a}">`)+'<br>';const r=el('b','');btn('Vérifier',()=>{const f=[...c.querySelectorAll('input')];let s=0;f.forEach(i=>{const g=i.dataset.a.split('|').some(a=>n(a)==n(i.value));s+=g;i.className=g?'ok':'ko'});r.textContent=' '+s+' / '+f.length},'','',c);btn('Corrigé',()=>c.querySelectorAll('input').forEach(i=>{i.value=i.dataset.a.split('|')[0];i.className='ok'}),'','',c);c.append(r)})}
+menu();
+</script></html>
